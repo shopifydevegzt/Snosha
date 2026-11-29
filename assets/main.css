@@ -4971,6 +4971,9 @@ media-gallery.media-gallery--snosha {
         .snosha-long-description__list-area {
           position: relative;
           z-index: 1;
+          .snosha-long-description__item-desc {
+            max-width: 120px;
+          }
         }
 
         .snosha-long-description__media-frame {
@@ -6372,7 +6375,9 @@ body:has(.product-information) .snosha-faq {
    panel keeps padding-block 2 × page margin (48px) inside the section's own padding, so the text ended ~80px above
    the next section (other sections: 40px). One page margin between image and text, the section padding below. */
 @media screen and (max-width: 749px) {
-  .section.media-with-content.snosha-why-bundle .media-with-content__content > .group-block-content {
+  .section.media-with-content.snosha-why-bundle
+    .media-with-content__content
+    > .group-block-content {
     padding-block: var(--page-margin) 0;
   }
 }
@@ -7511,8 +7516,8 @@ body:has(.product-information) .snosha-faq-native .accordion.accordion--snosha {
    The slider itself is Horizon's comparison-slider (range input, pointer / touch / keyboard, intro).
    ========================================================================= */
 :is(.snosha-before-after-native, .snosha-before-after--product):not(
-    .snosha-before-after
-  ) {
+  .snosha-before-after
+) {
   /* ---------------- Layout ---------------- */
   .section-content-wrapper {
     /* Horizon scales padding and gap to 0.7 below 990px (set on this .spacing-style element itself);
@@ -7882,7 +7887,7 @@ body:has(.product-information) .snosha-faq-native .accordion.accordion--snosha {
   }
 
   & :is(h1, h2) em::after {
-    content: '';
+    content: "";
     position: absolute;
     inset-inline: -0.06em;
     inset-block-end: -0.12em;
@@ -7934,7 +7939,8 @@ body:has(.product-information) .snosha-faq-native .accordion.accordion--snosha {
 .snosha-about-hero {
   @media (prefers-reduced-motion: no-preference) {
     & :is(h1, h2) em::after {
-      animation: snosha-about-underline-rtl 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) 0.4s both;
+      animation: snosha-about-underline-rtl 0.9s cubic-bezier(0.2, 0.7, 0.2, 1)
+        0.4s both;
       animation-timeline: auto;
     }
 
@@ -8080,7 +8086,10 @@ body:has(.product-information) .snosha-faq-native .accordion.accordion--snosha {
 .snosha-about.hero {
   --snosha-about-height-scale: 1;
 
-  min-height: calc((var(--hero-min-height) - var(--hero-height-offset)) * var(--snosha-about-height-scale));
+  min-height: calc(
+    (var(--hero-min-height) - var(--hero-height-offset)) *
+      var(--snosha-about-height-scale)
+  );
 
   @media screen and (min-width: 750px) {
     --snosha-about-height-scale: 1.18;
@@ -8093,7 +8102,10 @@ body:has(.product-information) .snosha-faq-native .accordion.accordion--snosha {
    "to top" gradient overlay. Images, overlay and text are unchanged. */
 @media screen and (max-width: 749px) {
   .snosha-about-banner.hero {
-    min-height: max(32rem, calc(var(--hero-min-height) - var(--hero-height-offset)));
+    min-height: max(
+      32rem,
+      calc(var(--hero-min-height) - var(--hero-height-offset))
+    );
 
     & .hero__content-wrapper {
       justify-content: flex-end;
@@ -8131,7 +8143,7 @@ body:has(.product-information) .snosha-faq-native .accordion.accordion--snosha {
     display: block;
 
     &::after {
-      content: '';
+      content: "";
       position: absolute;
       inset: 0;
       background: var(--snosha-ch-bg-overlay, transparent);
@@ -8146,7 +8158,10 @@ body:has(.product-information) .snosha-faq-native .accordion.accordion--snosha {
     object-position: var(--snosha-ch-bg-position, center);
 
     @media screen and (max-width: 749px) {
-      object-position: var(--snosha-ch-bg-position-mobile, var(--snosha-ch-bg-position, center));
+      object-position: var(
+        --snosha-ch-bg-position-mobile,
+        var(--snosha-ch-bg-position, center)
+      );
     }
   }
 }
@@ -8212,7 +8227,9 @@ body:has(.product-information) .snosha-faq-native .accordion.accordion--snosha {
 /* Collection introduction + SEO content: merchant text may be untranslated (Arabic shown on /en).
    Each paragraph takes its direction from its own text, so punctuation and alignment stay correct
    in RTL and LTR pages; translated text follows its own language automatically. */
-:is(.snosha-collection-intro, .snosha-collection-seo) .text-block :is(p, h2, h3, h4, li) {
+:is(.snosha-collection-intro, .snosha-collection-seo)
+  .text-block
+  :is(p, h2, h3, h4, li) {
   unicode-bidi: plaintext;
 }
 
