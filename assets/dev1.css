@@ -985,11 +985,11 @@
    ========================================================================= */
 
 :is(
-    .snosha-collections,
-    .snosha-collections-native,
-    .snosha-featured-collection,
-    .snosha-blog
-  ) {
+  .snosha-collections,
+  .snosha-collections-native,
+  .snosha-featured-collection,
+  .snosha-blog
+) {
   div.resource-list.resource-list__carousel {
     timeline-scope: --snosha-carousel-scroll;
   }
@@ -5528,9 +5528,9 @@
   .product-card__content .text-block.h5 {
     &,
     & > * {
-      display: -webkit-box;
+      /* display: -webkit-box;
       -webkit-box-orient: vertical;
-      -webkit-line-clamp: 2;
+      -webkit-line-clamp: 2; */
       line-clamp: 2;
       white-space: normal;
     }
