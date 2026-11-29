@@ -4984,29 +4984,58 @@ media-gallery.media-gallery--snosha {
       }
     }
 
-    /* English (LTR): the Figma "behind the list" composition only fits the short Arabic rows. Longer
-       English rows run under the picture (Water, Cleaning modes at 390 / 320), so in LTR the image
-       follows the list instead of sharing its area: same size, tilt, crop and outer-edge position,
-       no text over it. RTL keeps the Figma layout above. */
+    /* English (LTR): Figma's "behind the list" composition is drawn for the short Arabic rows; longer
+       English rows ran under the picture (Water, Cleaning modes). In LTR the rows and the image stay
+       side by side in the same row: the image column takes the image's own width on the panel (frame
+       width + edge offset; at most half the panel), the rows wrap in the rest. The frame keeps its size, tilt,
+       crop, top shift and edge offset (anchored to the outer edge, so a wide frame with transparent
+       sides can extend toward the gap), and still never sets the row height. RTL keeps the layout above. */
     .snosha-long-description__panel--mobile-behind_end,
     .snosha-long-description__panel--mobile-behind_start {
       &:dir(ltr):not(
           .snosha-long-description__panel--no-media,
           .snosha-long-description__panel--no-items
         ) {
-        grid-template-areas:
-          "copy"
-          "list"
-          "media";
+        column-gap: var(--snosha-ld-beside-gap);
 
         .snosha-long-description__media {
           grid-area: media;
-          block-size: auto;
+          display: flex;
+          /* The wrapper keeps block-size 0 (above); start alignment keeps the frame's own aspect ratio. */
+          align-items: flex-start;
         }
 
         .snosha-long-description__media-frame {
-          margin-block-start: 0;
+          flex: none;
         }
+      }
+    }
+
+    .snosha-long-description__panel--mobile-behind_end:dir(ltr):not(
+        .snosha-long-description__panel--no-media,
+        .snosha-long-description__panel--no-items
+      ) {
+      grid-template-columns: minmax(0, 1fr) fit-content(50%);
+      grid-template-areas:
+        "copy copy"
+        "list media";
+
+      .snosha-long-description__media {
+        justify-content: flex-end;
+      }
+    }
+
+    .snosha-long-description__panel--mobile-behind_start:dir(ltr):not(
+        .snosha-long-description__panel--no-media,
+        .snosha-long-description__panel--no-items
+      ) {
+      grid-template-columns: fit-content(50%) minmax(0, 1fr);
+      grid-template-areas:
+        "copy copy"
+        "media list";
+
+      .snosha-long-description__media {
+        justify-content: flex-start;
       }
     }
 
@@ -5045,6 +5074,25 @@ media-gallery.media-gallery--snosha {
     .snosha-long-description__panel--mobile-beside_start,
     .snosha-long-description__panel--mobile-beside_end {
       .snosha-long-description__media-frame {
+        inline-size: clamp(
+          calc(var(--snosha-ld-media-width-mobile, 160px) * 0.65),
+          calc(
+            var(--snosha-ld-media-width-mobile, 160px) - (350px - 100cqi) * 0.8
+          ),
+          var(--snosha-ld-media-width-mobile, 160px)
+        );
+      }
+    }
+
+    /* English (LTR) "behind the list" images beside the rows: below the 390 px design width the frame
+       shrinks like the "beside" images above, so the rows keep a readable width at 320 px. */
+    .snosha-long-description__panel--mobile-behind_end,
+    .snosha-long-description__panel--mobile-behind_start {
+      &:dir(ltr):not(
+          .snosha-long-description__panel--no-media,
+          .snosha-long-description__panel--no-items
+        )
+        .snosha-long-description__media-frame {
         inline-size: clamp(
           calc(var(--snosha-ld-media-width-mobile, 160px) * 0.65),
           calc(
