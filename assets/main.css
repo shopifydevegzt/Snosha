@@ -4488,6 +4488,34 @@ media-gallery.media-gallery--snosha {
   --snosha-ld-list-inset-end: 18px;
   /* Mobile: image ↔ list gap when the image sits beside the list (Figma "Media Row") */
   --snosha-ld-beside-gap: 12px;
+  /* Mirrors the physical decoration values (image tilt, Cleaning modes shadow offset) that Figma drew
+     for RTL: 1 in RTL, -1 in LTR. The photos themselves are never flipped (printed text). */
+  --snosha-ld-dir: 1;
+
+  &:dir(ltr) {
+    --snosha-ld-dir: -1;
+  }
+
+  /* LTR pages (English) can show copy that has no English translation yet (theme block text or
+     "Product panels" metaobject entries), i.e. Arabic text in an LTR box: trailing punctuation,
+     numbers and Latin words then land on the wrong end. plaintext gives each paragraph the direction
+     of its own first letter; English text is unchanged. Lines stay aligned with the page (left).
+     RTL pages keep the inherited direction, so Arabic lines that start with a Latin word ("IPX7 …")
+     keep the approved RTL layout. Body text: block settings render <p> directly, metaobject rich text
+     inside a .metafield-rich_text_field wrapper, so the paragraphs are matched at any depth. */
+  &:dir(ltr)
+    :is(
+      .snosha-long-description__heading,
+      .snosha-long-description__subtitle,
+      .snosha-long-description__body :is(p, li, h2, h3, h4, h5, h6),
+      .snosha-long-description__note,
+      .snosha-long-description__list-label,
+      .snosha-long-description__item-title,
+      .snosha-long-description__item-desc
+    ) {
+    unicode-bidi: plaintext;
+    text-align: left; /* stylelint-disable-line csstools/use-logical -- LTR-only rule; start would follow each Arabic paragraph to the right */
+  }
 
   background: linear-gradient(
     to bottom,
@@ -4826,7 +4854,9 @@ media-gallery.media-gallery--snosha {
     width: 100%;
     aspect-ratio: var(--snosha-ld-media-ratio-mobile, 1);
     border-radius: var(--snosha-ld-media-radius-mobile, 16px);
-    transform: rotate(var(--snosha-ld-media-tilt-mobile, 0deg));
+    transform: rotate(
+      calc(var(--snosha-ld-media-tilt-mobile, 0deg) * var(--snosha-ld-dir, 1))
+    );
 
     picture {
       display: block;
@@ -5049,7 +5079,9 @@ media-gallery.media-gallery--snosha {
         calc(var(--snosha-ld-media-spill-bottom, 0px) * -1);
       aspect-ratio: var(--snosha-ld-media-ratio, 1);
       border-radius: var(--snosha-ld-media-radius, 24px);
-      transform: rotate(var(--snosha-ld-media-tilt, 0deg));
+      transform: rotate(
+        calc(var(--snosha-ld-media-tilt, 0deg) * var(--snosha-ld-dir, 1))
+      );
     }
 
     /* Image block "Alignment in its column" (when the image is narrower than its column) */
@@ -5065,9 +5097,11 @@ media-gallery.media-gallery--snosha {
        frame's rectangle — a box-shadow outlined the transparent part of the PNG as a tilted
        rectangle (LD-001). Rotates with the image. */
     .snosha-long-description__media-frame--shadow {
-      /* drop-shadow's blur is a standard deviation: Figma blur 44 = 22 here (44 rendered 2x softer) */
+      /* drop-shadow's blur is a standard deviation: Figma blur 44 = 22 here (44 rendered 2x softer).
+         The x offset follows the direction (Figma RTL: 14 px toward the inline end). */
       filter: drop-shadow(
-        -14px 24px 22px var(--snosha-ld-media-shadow, transparent)
+        calc(-14px * var(--snosha-ld-dir, 1)) 24px 22px
+          var(--snosha-ld-media-shadow, transparent)
       );
     }
 
