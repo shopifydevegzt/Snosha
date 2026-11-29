@@ -810,10 +810,14 @@ if (!customElements.get('snosha-hero-slideshow')) {
  * outside the form, so nothing extra is submitted), writes the chosen value back to the app's select and
  * dispatches "change", and hides the app's selects once the swatches are drawn. The app's own option order,
  * default (selected) option and disabled / sold-out options are used as they are.
+ * Translations: the app always renders its primary-language values; the block's "App value" / "App group"
+ * keys may be translated (Translate & Adapt). On other languages ([data-translated]) the primary-language
+ * entries of this block are read once and paired by slot: app value → this language's name and colour.
  */
 class SnoshaBundleSwatches extends HTMLElement {
   /** @type {MutationObserver | undefined} */
   #observer;
+  /** App value → displayed (translatable) name and swatch colour */
   /** @type {Record<string, {label: string, color: string}>} */
   #colours = {};
   /** App group label → displayed (translatable) group name */
@@ -821,26 +825,123 @@ class SnoshaBundleSwatches extends HTMLElement {
   #groups = {};
   static #count = 0;
 
+  /**
+   * @typedef {{slot: number, value: string, label: string, color?: string}} SwatchEntry
+   * @param {ParentNode} root
+   * @returns {{colours: SwatchEntry[], groups: SwatchEntry[]}}
+   */
+  static #entries(root) {
+    /** @param {string} selector */
+    const read = (selector) => {
+      try {
+        const data = JSON.parse(root.querySelector(selector)?.textContent || '[]');
+        return Array.isArray(data) ? data : [];
+      } catch {
+        return [];
+      }
+    };
+    return { colours: read('[data-snosha-bundle-colours]'), groups: read('[data-snosha-bundle-groups]') };
+  }
+
+  /**
+   * Keys from `keys` (by slot) → names / colours from `names` (same slot).
+   * @param {{colours: SwatchEntry[], groups: SwatchEntry[]}} keys
+   * @param {{colours: SwatchEntry[], groups: SwatchEntry[]}} names
+   */
+  #index(keys, names) {
+    for (const entry of keys.colours) {
+      const local = names.colours.find((e) => e.slot === entry.slot) || entry;
+      this.#colours[entry.value.trim()] ||= { label: local.label, color: local.color || entry.color || '' };
+    }
+    for (const entry of keys.groups) {
+      const local = names.groups.find((e) => e.slot === entry.slot) || entry;
+      this.#groups[entry.value.trim()] ||= local.label;
+    }
+  }
+
   connectedCallback() {
-    try {
-      this.#colours = JSON.parse(this.querySelector('[data-snosha-bundle-colours]')?.textContent || '{}');
-    } catch {
-      this.#colours = {};
-    }
-    try {
-      this.#groups = JSON.parse(this.querySelector('[data-snosha-bundle-groups]')?.textContent || '{}');
-    } catch {
-      this.#groups = {};
-    }
+    this.#colours = {};
+    this.#groups = {};
+    this.#resolving = undefined;
+    this.#own = SnoshaBundleSwatches.#entries(this);
+    // Primary language: the block's own keys are the app's values. Other languages: resolved on first render.
+    this.#resolved = !this.hasAttribute('data-translated');
+    if (this.#resolved) this.#index(this.#own, this.#own);
     const scope = this.closest('.shopify-section') || document;
     this.#observer = new MutationObserver(() => this.#render(scope));
     this.#observer.observe(scope, { childList: true, subtree: true });
     this.#render(scope);
   }
 
+  /** @type {{colours: SwatchEntry[], groups: SwatchEntry[]}} */
+  #own = { colours: [], groups: [] };
+  #resolved = true;
+  /** @type {Promise<void> | undefined} */
+  #resolving;
+
+  /**
+   * Other languages, once the app's selects exist: primary-language keys first (what the app renders),
+   * then this language's own keys as a fallback. Renders again when done.
+   * @param {ParentNode} scope
+   */
+  #resolve(scope) {
+    this.#resolving ||= this.#primaryEntries()
+      .then((primary) => {
+        if (primary) this.#index(primary, this.#own);
+      })
+      .finally(() => {
+        this.#index(this.#own, this.#own);
+        this.#resolved = true;
+        delete this.dataset.key;
+        if (this.isConnected) this.#render(scope);
+      });
+  }
+
   disconnectedCallback() {
     this.#observer?.disconnect();
     this.#observer = undefined;
+  }
+
+  /**
+   * This block's entries in the primary language: the same product page from the default-language URL
+   * (hreflang x-default), this section only (Section Rendering API). Cached per tab.
+   * @returns {Promise<{colours: SwatchEntry[], groups: SwatchEntry[]} | null>}
+   */
+  async #primaryEntries() {
+    const sectionId = this.closest('.shopify-section')?.id.replace(/^shopify-section-/, '');
+    const href = document.querySelector('link[rel="alternate"][hreflang="x-default"]')?.getAttribute('href');
+    if (!sectionId || !href) return null;
+    const url = new URL(new URL(href, location.href).pathname, location.origin);
+    url.searchParams.set('section_id', sectionId);
+    // Not cached in the Theme Editor, where the block's settings change between renders
+    const cacheKey = window.Shopify?.designMode
+      ? ''
+      : `snosha-bundle-swatches:${url.pathname}:${sectionId}:${this.dataset.blockId || ''}`;
+    try {
+      const cached = cacheKey && sessionStorage.getItem(cacheKey);
+      if (cached) return JSON.parse(cached);
+    } catch {
+      // storage unavailable: fetch below
+    }
+    try {
+      const response = await fetch(url, { credentials: 'same-origin' });
+      if (!response.ok) return null;
+      const html = new DOMParser().parseFromString(await response.text(), 'text/html');
+      const blockId = this.dataset.blockId;
+      const match =
+        (blockId && html.querySelector(`snosha-bundle-swatches[data-block-id="${CSS.escape(blockId)}"]`)) ||
+        html.querySelector('snosha-bundle-swatches');
+      if (!match) return null;
+      const entries = SnoshaBundleSwatches.#entries(match);
+      try {
+        if (cacheKey) sessionStorage.setItem(cacheKey, JSON.stringify(entries));
+      } catch {
+        // storage full or blocked: not cached
+      }
+      return entries;
+    } catch {
+      return null;
+    }
   }
 
   /** @param {ParentNode} scope */
@@ -854,6 +955,12 @@ class SnoshaBundleSwatches extends HTMLElement {
     this.querySelectorAll('.snosha-bundle-swatches__group').forEach((group) => group.remove());
     if (!container || !selects.length) {
       container?.removeAttribute('data-snosha-swatches');
+      return;
+    }
+    // Other languages: wait for the primary-language keys (the app's selects stay visible meanwhile)
+    if (!this.#resolved) {
+      delete this.dataset.key;
+      this.#resolve(scope);
       return;
     }
 
@@ -883,7 +990,7 @@ class SnoshaBundleSwatches extends HTMLElement {
 
     const update = () => {
       const option = select.selectedOptions[0];
-      current.textContent = option && option.value ? this.#colours[option.value]?.label || option.value.trim() : '';
+      current.textContent = option && option.value ? this.#colours[option.value.trim()]?.label || option.value.trim() : '';
       for (const input of fieldset.querySelectorAll('input')) {
         if (input instanceof HTMLInputElement) input.checked = input.value === select.value;
       }
@@ -891,7 +998,7 @@ class SnoshaBundleSwatches extends HTMLElement {
 
     for (const option of select.options) {
       if (!option.value) continue; // the app's "choose a colour" placeholder
-      const colour = this.#colours[option.value];
+      const colour = this.#colours[option.value.trim()];
       const name = colour?.label || option.value.trim();
       const label = document.createElement('label');
       label.className = 'variant-option__button-label variant-option__button-label--has-swatch';

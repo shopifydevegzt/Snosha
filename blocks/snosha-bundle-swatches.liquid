@@ -7,6 +7,10 @@
   selects, draws one N2-style swatch row per select here, and on a choice sets the app's select value and
   fires its "change" event. The app's selects are then hidden (still in the form, still submitted).
   Option values and group labels must match the app's exactly; names are the displayed (translatable) labels.
+  Translations: the app renders its own (primary-language) values on every language, but Translate & Adapt can
+  also translate the "App value" / "App group" fields. Entries are therefore emitted per slot; on other languages
+  the element reads the primary-language slots once (Section Rendering API) and pairs them by slot number:
+  app value (primary language) → this language's name and colour. Nothing submitted changes.
   Styles: the Buy Box swatch rules in assets/main.css (.snosha-buy-box) + .snosha-bundle-swatches.
 {%- endcomment -%}
 {%- liquid
@@ -22,7 +26,7 @@
       assign value_json = value | json
       assign label_json = label | json
       assign colour_json = bs[colour_key] | json
-      assign entry = value_json | append: ':{"label":' | append: label_json | append: ',"color":' | append: colour_json | append: '}'
+      assign entry = '{"slot":' | append: i | append: ',"value":' | append: value_json | append: ',"label":' | append: label_json | append: ',"color":' | append: colour_json | append: '}'
       if colours != ''
         assign colours = colours | append: ','
       endif
@@ -43,7 +47,7 @@
       if groups != ''
         assign groups = groups | append: ','
       endif
-      assign groups = groups | append: group_value_json | append: ':' | append: group_label_json
+      assign groups = groups | append: '{"slot":' | append: i | append: ',"value":' | append: group_value_json | append: ',"label":' | append: group_label_json | append: '}'
     endif
   endfor
 -%}
@@ -53,10 +57,12 @@
   class="snosha-bundle-swatches spacing-style"
   style="{% render 'spacing-style', settings: bs %}"
   data-sold-out-label="{{ 'products.product.sold_out' | t | escape }}"
+  data-block-id="{{ block.id | escape }}"
+  {%- unless request.locale.primary %} data-translated{% endunless %}
   {{ block.shopify_attributes }}
 >
-  <script type="application/json" data-snosha-bundle-colours>{ {{ colours }} }</script>
-  <script type="application/json" data-snosha-bundle-groups>{ {{ groups }} }</script>
+  <script type="application/json" data-snosha-bundle-colours>[ {{ colours }} ]</script>
+  <script type="application/json" data-snosha-bundle-groups>[ {{ groups }} ]</script>
   {%- if request.design_mode -%}
     <p class="snosha-bundle-swatches__editor-note" data-snosha-bundle-note>
       Simple Bundles colour swatches appear here when the product is an Infinite Options bundle.
