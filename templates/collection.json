@@ -117,7 +117,8 @@
         "snosha_columns_mobile": 2,
         "snosha_mobile_padding": true,
         "snosha_padding_top_mobile": 24,
-        "snosha_padding_bottom_mobile": 24
+        "snosha_padding_bottom_mobile": 24,
+        "snosha_hide_without_media": false
       }
     },
     "collection_intro": {
@@ -188,7 +189,8 @@
         "snosha_columns_mobile": 2,
         "snosha_mobile_padding": false,
         "snosha_padding_top_mobile": 40,
-        "snosha_padding_bottom_mobile": 40
+        "snosha_padding_bottom_mobile": 40,
+        "snosha_hide_without_media": false
       }
     },
     "main": {
@@ -394,7 +396,7 @@
             "background": true,
             "background_color": "{{ settings.color_palette.background }}",
             "corner_radius": 0,
-            "padding-block-start": 0,
+            "padding-block-start": 64,
             "padding-block-end": 64,
             "padding-inline-start": 0,
             "padding-inline-end": 0
@@ -440,7 +442,8 @@
         "snosha_columns_mobile": 2,
         "snosha_mobile_padding": false,
         "snosha_padding_top_mobile": 40,
-        "snosha_padding_bottom_mobile": 40
+        "snosha_padding_bottom_mobile": 40,
+        "snosha_hide_without_media": false
       }
     }
   },
