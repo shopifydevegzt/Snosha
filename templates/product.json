@@ -12,6 +12,10 @@
     "main": {
       "type": "product-information",
       "blocks": {
+        "selleasy_lb_upsell_widget_bl_BB4NXn": {
+          "type": "shopify://apps/selleasy/blocks/lb-upsell-widget-bl/790c1a03-a71f-4bc1-9869-00dad526d3c2",
+          "settings": {}
+        },
         "media-gallery": {
           "type": "_product-media-gallery",
           "static": true,
@@ -219,6 +223,7 @@
             "snosha_benefits_list": {
               "type": "snosha-benefits",
               "settings": {
+                "snosha_items": [],
                 "row_gap": 8,
                 "text_color": "{{ settings.color_palette.foreground }}",
                 "tile_color": "{{ settings.color_palette.color5 }}",
@@ -803,6 +808,9 @@
           ]
         }
       },
+      "block_order": [
+        "selleasy_lb_upsell_widget_bl_BB4NXn"
+      ],
       "settings": {
         "content_width": "content-center-aligned",
         "desktop_media_position": "right",
@@ -984,6 +992,7 @@
         "criterion_label_mobile": "",
         "manual_label": "الفرشاة اليدوية العادية",
         "manual_label_mobile": "اليدوية العادية",
+        "snosha_rows": [],
         "brand_label": "SNOSHA",
         "logo_width": 140,
         "logo_width_mobile": 114,
@@ -1111,6 +1120,7 @@
       "name": "Snosha reels",
       "settings": {
         "heading": "&nbsp;آراء الأطباء",
+        "snosha_reels": [],
         "unavailable_label": "قريبًا",
         "padding_top_desktop": 60,
         "padding_bottom_desktop": 60,
@@ -1339,7 +1349,8 @@
         "snosha_columns_mobile": 2,
         "snosha_mobile_padding": true,
         "snosha_padding_top_mobile": 40,
-        "snosha_padding_bottom_mobile": 40
+        "snosha_padding_bottom_mobile": 40,
+        "snosha_hide_without_media": false
       }
     },
     "snosha_judgeme_reviews_XzyhEW": {
@@ -2293,6 +2304,7 @@
         "water"
       ],
       "settings": {
+        "snosha_panels": [],
         "padding_top": 60,
         "padding_bottom": 60,
         "padding_top_mobile": 40,
@@ -2373,6 +2385,7 @@
       "name": "Snosha reels",
       "settings": {
         "heading": "تقييمات من عملاء SNOSHA",
+        "snosha_reels": [],
         "unavailable_label": "قريبًا",
         "padding_top_desktop": 60,
         "padding_bottom_desktop": 60,
@@ -2827,7 +2840,8 @@
         "snosha_columns_mobile": 1,
         "snosha_mobile_padding": true,
         "snosha_padding_top_mobile": 40,
-        "snosha_padding_bottom_mobile": 40
+        "snosha_padding_bottom_mobile": 40,
+        "snosha_hide_without_media": false
       }
     },
     "snosha_how_to_use_UGazpy": {
@@ -2931,6 +2945,7 @@
       ],
       "name": "Snosha how to use",
       "settings": {
+        "snosha_steps": [],
         "heading": "كيفية الاستخدام",
         "heading_color": "{{ settings.color_palette.color6 }}",
         "heading_size": 32,
@@ -3116,6 +3131,7 @@
       ],
       "name": "Snosha storage & care",
       "settings": {
+        "snosha_tabs": [],
         "heading": "شروط الاستخدام والتخزين",
         "heading_color": "{{ settings.color_palette.color6 }}",
         "heading_size": 32,
