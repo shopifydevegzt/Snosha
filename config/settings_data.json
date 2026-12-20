@@ -148,14 +148,14 @@
         "disabled": false,
         "settings": {}
       },
-      "144831480468751239": {
-        "type": "shopify://apps/essential-upsell/blocks/app-embed/50627fd9-24fd-4250-8614-accc12826d80",
-        "disabled": false,
-        "settings": {}
-      },
       "14652898158514659544": {
         "type": "shopify://apps/fly-bundles-upsells/blocks/app-embed/26807bdc-c2ed-4a25-afb2-06e6b1ebf843",
-        "disabled": false,
+        "disabled": true,
+        "settings": {}
+      },
+      "144831480468751239": {
+        "type": "shopify://apps/essential-upsell/blocks/app-embed/50627fd9-24fd-4250-8614-accc12826d80",
+        "disabled": true,
         "settings": {}
       }
     },
